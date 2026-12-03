@@ -6,9 +6,9 @@
 
 ```
 ├── fetch_bing_wallpaper.py              # 抓取脚本（仅用 Python 标准库，无第三方依赖）
-├── images/                              # 按日期 + 市场保存，如：
-│   ├── bing-20261203-zh-CN.jpg          #   国内版
-│   └── bing-20261203-en-US.jpg          #   国际版
+├── images/                              # 按标题 + 日期 + 市场保存，如：
+│   ├── bing-扎根历史-20261203-zh-CN.jpg          #   国内版
+│   └── bing-Dawn-over-Valletta-20261203-en-US.jpg  #   国际版
 └── .github/workflows/
     └── fetch-bing-wallpaper.yml         # 每天自动执行的 GitHub Actions 工作流
 ```
@@ -28,7 +28,7 @@
 2. `_1920x1080.jpg` — 1080p
 3. 接口返回的原始 `url`
 
-文件按 Bing 的日期（`enddate`）+ 市场命名，例如 `images/bing-20261203-zh-CN.jpg`。同一天重复运行会跳过已存在的文件，不会产生重复提交。国内版和国际版多数日子是不同的图片。
+文件命名为 `bing-{图片标题}-{日期}-{市场}.{后缀}`，例如 `images/bing-扎根历史-20261203-zh-CN.jpg`、`images/bing-Dawn-over-Valletta-20261203-en-US.jpg`。标题取自 Bing 接口返回的 `title`，空格转为 `-`，文件名非法字符会被移除。同一天重复运行会跳过已存在的文件，不会产生重复提交。国内版和国际版多数日子是不同的图片。
 
 ## 本地运行
 

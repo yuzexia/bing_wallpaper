@@ -21,6 +21,7 @@ SUFFIX_BY_CONTENT_TYPE = {
     "image/png": ".png",
     "image/webp": ".webp",
 }
+INVALID_TITLE_CHARS = '<>:"/\\|?*'
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
@@ -65,17 +66,29 @@ def download(meta: dict) -> Tuple[bytes, str]:
     raise RuntimeError("could not download a valid image from any Bing URL")
 
 
+def title_slug(meta: dict) -> str:
+    title = meta.get("title", "").strip()
+    for ch in INVALID_TITLE_CHARS:
+        title = title.replace(ch, "")
+    return "-".join(title.split()).strip(".-")
+
+
 def save_wallpaper(market: str) -> None:
     meta = fetch_meta(market)
     date = meta.get("enddate") or dt.date.today().strftime("%Y%m%d")
 
-    existing = sorted(OUTPUT_DIR.glob("bing-{}-{}.*".format(date, market)))
+    existing = sorted(OUTPUT_DIR.glob("bing-*{}-{}.*".format(date, market)))
     if existing:
         print("[skip] {} {} already downloaded: {}".format(date, market, existing[0].name))
         return
 
     data, suffix = download(meta)
-    path = OUTPUT_DIR / "bing-{}-{}{}".format(date, market, suffix)
+    parts = ["bing"]
+    title = title_slug(meta)
+    if title:
+        parts.append(title)
+    parts.extend([date, market])
+    path = OUTPUT_DIR / ("-".join(parts) + suffix)
     path.write_bytes(data)
     print("[ok] {} saved {} ({:.2f} MB)".format(market, path, len(data) / 1_048_576))
     print("     {}".format(meta.get("copyright", "").strip()))
