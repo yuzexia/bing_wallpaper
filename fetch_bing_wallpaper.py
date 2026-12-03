@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fetch the current Bing homepage wallpaper and save it under ./images."""
+"""Fetch the China and international Bing homepage wallpapers under ./images."""
 
 import datetime as dt
 import json
@@ -13,6 +13,8 @@ from typing import Tuple
 API_URL = "https://www.bing.com/HPImageArchive.aspx?format=js&idx=0&n=1&mkt={market}"
 IMAGE_HOST = "https://www.bing.com"
 OUTPUT_DIR = Path(__file__).resolve().parent / "images"
+DEFAULT_MARKETS = "zh-CN,en-US"
+INTERNATIONAL_MARKET = "en-US"
 TIMEOUT = 30
 SUFFIX_BY_CONTENT_TYPE = {
     "image/jpeg": ".jpg",
@@ -25,6 +27,14 @@ USER_AGENT = (
 )
 
 
+def api_url(market: str) -> str:
+    url = API_URL.format(market=market)
+    if market == INTERNATIONAL_MARKET:
+        # 国内网络不带 ensearch 会被强制返回国内版
+        url += "&ensearch=1"
+    return url
+
+
 def fetch(url: str) -> Tuple[bytes, str]:
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
@@ -32,7 +42,7 @@ def fetch(url: str) -> Tuple[bytes, str]:
 
 
 def fetch_meta(market: str) -> dict:
-    body, _ = fetch(API_URL.format(market=market))
+    body, _ = fetch(api_url(market))
     return json.loads(body)["images"][0]
 
 
@@ -55,22 +65,41 @@ def download(meta: dict) -> Tuple[bytes, str]:
     raise RuntimeError("could not download a valid image from any Bing URL")
 
 
-def main() -> int:
-    market = os.environ.get("BING_MARKET", "zh-CN")
+def save_wallpaper(market: str) -> None:
     meta = fetch_meta(market)
     date = meta.get("enddate") or dt.date.today().strftime("%Y%m%d")
 
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    existing = sorted(OUTPUT_DIR.glob("bing-{}.*".format(date)))
+    existing = sorted(OUTPUT_DIR.glob("bing-{}-{}.*".format(date, market)))
     if existing:
-        print("[skip] {} wallpaper already downloaded: {}".format(date, existing[0].name))
-        return 0
+        print("[skip] {} {} already downloaded: {}".format(date, market, existing[0].name))
+        return
 
     data, suffix = download(meta)
-    path = OUTPUT_DIR / "bing-{}{}".format(date, suffix)
+    path = OUTPUT_DIR / "bing-{}-{}{}".format(date, market, suffix)
     path.write_bytes(data)
-    print("[ok] saved {} ({:.2f} MB)".format(path, len(data) / 1_048_576))
+    print("[ok] {} saved {} ({:.2f} MB)".format(market, path, len(data) / 1_048_576))
     print("     {}".format(meta.get("copyright", "").strip()))
+
+
+def main() -> int:
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    raw_markets = os.environ.get("BING_MARKETS", DEFAULT_MARKETS)
+    markets = [m.strip() for m in raw_markets.split(",") if m.strip()]
+
+    failed = []
+    for market in markets:
+        try:
+            save_wallpaper(market)
+        except Exception as exc:
+            failed.append(market)
+            print("[error] {} failed: {}".format(market, exc), file=sys.stderr)
+
+    if failed:
+        print(
+            "[error] {}/{} markets failed: {}".format(len(failed), len(markets), ", ".join(failed)),
+            file=sys.stderr,
+        )
+        return 1
     return 0
 
 

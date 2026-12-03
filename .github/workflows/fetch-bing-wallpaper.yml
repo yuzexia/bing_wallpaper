@@ -21,12 +21,13 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Download today's Bing wallpaper
+      - name: Download today's Bing wallpapers
         env:
-          BING_MARKET: zh-CN
+          BING_MARKETS: "zh-CN,en-US"
         run: python fetch_bing_wallpaper.py
 
-      - name: Commit and push new wallpaper
+      - name: Commit and push new wallpapers
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
