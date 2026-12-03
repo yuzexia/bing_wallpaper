@@ -1,0 +1,39 @@
+name: Fetch Bing wallpaper
+
+on:
+  schedule:
+    # 09:00 UTC = 01:00/02:00 Pacific time, after Bing rotates its homepage image
+    - cron: "0 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download today's Bing wallpaper
+        env:
+          BING_MARKET: zh-CN
+        run: python fetch_bing_wallpaper.py
+
+      - name: Commit and push new wallpaper
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add images
+          if git diff --cached --quiet; then
+            echo "No new wallpaper to commit."
+          else
+            git commit -m "chore: add Bing wallpaper $(date -u +%F)"
+            git push
+          fi
