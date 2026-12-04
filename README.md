@@ -44,7 +44,7 @@ python3 fetch_bing_wallpaper.py
 
 ## 定时自动化
 
-`.github/workflows/fetch-bing-wallpaper.yml` 会在每天 **09:00 UTC（北京时间 17:00）** 运行，抓取两个版本并自动提交、推送。也可以在 Actions 页面点击 **Run workflow** 手动触发。某个市场抓取失败时其余市场仍会保存并提交，任务会标记失败以便发现。
+`.github/workflows/fetch-bing-wallpaper.yml` 会在每天 **00:00 UTC（北京时间 08:00）** 运行，抓取两个版本并自动提交、推送。也可以在 Actions 页面点击 **Run workflow** 手动触发。某个市场抓取失败时其余市场仍会保存并提交，任务会标记失败以便发现。
 
 首次使用注意：
 
