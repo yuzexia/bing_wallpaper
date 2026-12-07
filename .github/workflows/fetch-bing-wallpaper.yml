@@ -21,9 +21,9 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Download today's Bing wallpapers
+      - name: Download today's Bing wallpaper
         env:
-          BING_MARKETS: "zh-CN,en-US"
+          BING_MARKETS: "en-US"
         run: python fetch_bing_wallpaper.py
 
       - name: Commit and push new wallpapers

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fetch the China and international Bing homepage wallpapers under ./images."""
+"""Fetch the international Bing homepage wallpaper under ./images."""
 
 import datetime as dt
 import json
@@ -13,7 +13,7 @@ from typing import Tuple
 API_URL = "https://www.bing.com/HPImageArchive.aspx?format=js&idx=0&n=1&mkt={market}"
 IMAGE_HOST = "https://www.bing.com"
 OUTPUT_DIR = Path(__file__).resolve().parent / "images"
-DEFAULT_MARKETS = "zh-CN,en-US"
+DEFAULT_MARKETS = "en-US"
 INTERNATIONAL_MARKET = "en-US"
 TIMEOUT = 30
 SUFFIX_BY_CONTENT_TYPE = {
